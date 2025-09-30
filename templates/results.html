@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Merged Data</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #dddddd;
+            text-align: left;
+            padding: 8px;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <h1>Merged Data</h1>
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% else %}
+    <div>
+        {{ table | safe }}
+    </div>
+    <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+        <form action="{{ url_for('show_results') }}" method="get" style="border: 1px solid #ccc; padding: 10px;">
+            <h3>Filter and Plot</h3>
+            <label for="start_date">Start Date:</label>
+            <input type="date" id="start_date" name="start_date" value="{{ start_date or '' }}">
+            <label for="end_date">End Date:</label>
+            <input type="date" id="end_date" name="end_date" value="{{ end_date or '' }}">
+            <br><br>
+            <label for="x_col">X-Axis:</label>
+            <select name="x_col" id="x_col">
+                {% for col in columns %}
+                <option value="{{ col }}" {% if col == x_col_selected %}selected{% endif %}>{{ col }}</option>
+                {% endfor %}
+            </select>
+            <label for="y_col">Y-Axis (Numeric only):</label>
+            <select name="y_col" id="y_col">
+                {% for col in numeric_columns %}
+                <option value="{{ col }}" {% if col == y_col_selected %}selected{% endif %}>{{ col }}</option>
+                {% endfor %}
+            </select>
+            <br><br>
+            <input type="submit" value="Apply">
+        </form>
+    </div>
+
+    {% if plot_url %}
+    <h2>Data Visualization</h2>
+    <img src="{{ url_for('static', filename='images/' + plot_url.split('/')[-1]) }}" alt="Data Plot" style="max-width: 100%;">
+    {% endif %}
+    {% endif %}
+    <a href="/">Upload more files</a>
+</body>
+</html>
